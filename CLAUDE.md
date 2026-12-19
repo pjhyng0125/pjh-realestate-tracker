@@ -1,4 +1,4 @@
-# CLAUDE.md
+# CLAUDE.md — pjh-realestate-tracker
 
 서울 아파트 실거래가 조회·트래킹 모바일 웹앱. 모바일 우선, 반응형, PWA 지향.
 
