@@ -164,3 +164,25 @@ grant select, insert, update, delete
   to service_role;
 grant select on public.complex_summaries to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- -------------------------------------------------------------
+-- district_monthly_stats: 구 × 계약월 통계 (통계 화면용)
+-- 원본 거래를 클라이언트로 내려받지 않도록 DB에서 미리 집계. 가격 지표는 해제 거래 제외.
+-- average_unit_price는 만원/㎡ (평당가는 클라이언트에서 × 3.3058)
+-- -------------------------------------------------------------
+create or replace view public.district_monthly_stats
+with (security_invoker = true)
+as
+select
+  c.lawd_cd,
+  date_trunc('month', t.deal_date)::date as deal_month,
+  (count(*) filter (where not t.canceled))::int as trade_count,
+  (count(*) filter (where t.canceled))::int as canceled_count,
+  round(avg(t.deal_amount) filter (where not t.canceled))::int as average_amount,
+  round(percentile_cont(0.5) within group (order by t.deal_amount) filter (where not t.canceled))::int as median_amount,
+  round(avg(t.deal_amount / t.exclusive_area) filter (where not t.canceled), 1) as average_unit_price
+from public.trades t
+join public.complexes c on c.apt_seq = t.apt_seq
+group by c.lawd_cd, date_trunc('month', t.deal_date);
+
+grant select on public.district_monthly_stats to anon, authenticated, service_role;

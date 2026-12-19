@@ -1,0 +1,29 @@
+/*
+ * 디자인 토큰. 값은 여기서만 정의하고 index.css의 @theme에서 Tailwind 유틸리티로 연결한다.
+ * Phase 3 다크 모드는 이 변수들만 재정의하면 되도록 컴포넌트에서 HEX를 직접 쓰지 않는다.
+ */
+:root {
+  /* 기본 대비: Midnight ↔ Polar White */
+  --token-midnight: #05141f;
+  --token-midnight-deep: #010e18;
+  --token-polar: #ffffff;
+
+  /* 중립 */
+  --token-surface: #f8f8f8;
+  --token-slate: #37434b;
+  --token-steel: #697278;
+  --token-steel-light: #79838b;
+  --token-outline: #9fa5a9;
+  --token-disabled: #dadbdc;
+
+  /* 포인트: 강조에만 최소 사용 */
+  --token-accent: #c5182c;
+
+  /* 가격 변동 */
+  --token-rise: #d32f2f;
+  --token-fall: #1976d2;
+  --token-flat: #697278;
+
+  /* 폰트 */
+  --token-font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
