@@ -4,5 +4,6 @@ import { lazy } from 'react'
 export const HomePage = lazy(() => import('./HomePage').then((module) => ({ default: module.HomePage })))
 export const RegionPage = lazy(() => import('./RegionPage').then((module) => ({ default: module.RegionPage })))
 export const ComplexPage = lazy(() => import('./ComplexPage').then((module) => ({ default: module.ComplexPage })))
-export const StatsPage = lazy(() => import('./StatsPage').then((module) => ({ default: module.StatsPage })))
+export const MapPage = lazy(() => import('./MapPage').then((module) => ({ default: module.MapPage })))
+export const StatsPage =lazy(() => import('./StatsPage').then((module) => ({ default: module.StatsPage })))
 export const NotFoundPage = lazy(() => import('./NotFoundPage').then((module) => ({ default: module.NotFoundPage })))

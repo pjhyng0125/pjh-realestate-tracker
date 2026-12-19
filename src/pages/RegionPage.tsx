@@ -43,6 +43,12 @@ function RegionContent({ lawdCode, districtName }: RegionContentProps) {
         </Link>
         <h1 className="mt-4 text-title font-extrabold tracking-tight md:text-display">{districtName}</h1>
         <p className="mt-2 text-steel">아파트 매매 실거래가</p>
+        <Link
+          to={`/map?lawd=${lawdCode}`}
+          className="mt-6 inline-block border border-midnight px-4 py-3 text-button font-bold transition-colors hover:bg-midnight hover:text-polar"
+        >
+          지도에서 단지별 가격 보기 →
+        </Link>
       </section>
 
       {statsQuery.isPending && <LoadingBlock height="large" />}

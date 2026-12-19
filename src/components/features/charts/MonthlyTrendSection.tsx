@@ -30,9 +30,6 @@ export function MonthlyTrendSection({ points }: MonthlyTrendSectionProps) {
           옅은 막대는 신고 기한(계약 후 30일)이 지나지 않은 달로, 거래가 더 늘어날 수 있습니다.
         </p>
       )}
-      {points.length < 6 && (
-        <p className="mt-1 text-xs text-steel">현재 최근 {points.length}개월 데이터만 수집되어 있습니다. 과거 데이터는 추후 추가됩니다.</p>
-      )}
     </div>
   )
 }

@@ -58,6 +58,8 @@ export const complexSchema = z
     jibun: z.string().nullable(),
     road_name: z.string().nullable(),
     build_year: nullableNumeric,
+    lat: nullableNumeric,
+    lng: nullableNumeric,
   })
   .transform((row) => ({
     aptSeq: row.apt_seq,
@@ -67,6 +69,38 @@ export const complexSchema = z
     jibun: row.jibun,
     roadName: row.road_name,
     buildYear: row.build_year,
+    lat: row.lat,
+    lng: row.lng,
+  }))
+
+export const complexSummarySchema = z
+  .object({
+    apt_seq: z.string(),
+    name: z.string(),
+    lawd_cd: z.string(),
+    umd_name: z.string(),
+    build_year: nullableNumeric,
+    lat: numeric,
+    lng: numeric,
+    last_deal_date: z.string().nullable(),
+    last_deal_amount: nullableNumeric,
+    last_exclusive_area: nullableNumeric,
+    previous_deal_amount: nullableNumeric,
+    previous_deal_date: z.string().nullable(),
+  })
+  .transform((row) => ({
+    aptSeq: row.apt_seq,
+    name: row.name,
+    lawdCode: row.lawd_cd,
+    umdName: row.umd_name,
+    buildYear: row.build_year,
+    lat: row.lat,
+    lng: row.lng,
+    lastDealDate: row.last_deal_date,
+    lastDealAmount: row.last_deal_amount,
+    lastExclusiveArea: row.last_exclusive_area,
+    previousDealAmount: row.previous_deal_amount,
+    previousDealDate: row.previous_deal_date,
   }))
 
 export const complexTradeSchema = z

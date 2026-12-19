@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { AREA_RANGES, type AreaRangeValue } from '../../constants/areaRanges'
-import type { Complex, ComplexTrade, DistrictMonthlyStat, DistrictTrade } from '../../types/realEstate'
-import { complexSchema, complexTradeSchema, districtMonthlyStatSchema, districtTradeSchema } from './schemas'
+import type { Complex, ComplexSummary, ComplexTrade, DistrictMonthlyStat, DistrictTrade } from '../../types/realEstate'
+import { complexSchema, complexSummarySchema, complexTradeSchema, districtMonthlyStatSchema, districtTradeSchema } from './schemas'
 import { fetchAllRows, getSupabase } from './supabase'
 
 export const DISTRICT_TRADES_PAGE_SIZE = 30
@@ -64,11 +64,26 @@ export async function fetchDistrictTrades({ lawdCode, areaRange, page }: Distric
 export async function fetchComplex(aptSeq: string): Promise<Complex | null> {
   const { data, error } = await getSupabase()
     .from('complexes')
-    .select('apt_seq, name, lawd_cd, umd_name, jibun, road_name, build_year')
+    .select('apt_seq, name, lawd_cd, umd_name, jibun, road_name, build_year, lat, lng')
     .eq('apt_seq', aptSeq)
     .maybeSingle()
   if (error) throw new Error(error.message)
   return complexSchema.nullable().parse(data)
+}
+
+/** 지도용 단지 요약 전체 (좌표 있는 단지만). 서울 수천 건 규모라 한 번에 받아 클라이언트에서 영역 필터링 */
+export async function fetchComplexSummaries(): Promise<ComplexSummary[]> {
+  const rows = await fetchAllRows((from, to) =>
+    getSupabase()
+      .from('complex_summaries')
+      .select(
+        'apt_seq, name, lawd_cd, umd_name, build_year, lat, lng, last_deal_date, last_deal_amount, last_exclusive_area, previous_deal_amount, previous_deal_date',
+      )
+      .not('lat', 'is', null)
+      .order('apt_seq')
+      .range(from, to),
+  )
+  return z.array(complexSummarySchema).parse(rows)
 }
 
 /** 단지의 전체 거래 (계약일 오름차순, 해제 포함) */

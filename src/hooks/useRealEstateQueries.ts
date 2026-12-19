@@ -3,6 +3,7 @@ import type { AreaRangeValue } from '../constants/areaRanges'
 import {
   DISTRICT_TRADES_PAGE_SIZE,
   fetchComplex,
+  fetchComplexSummaries,
   fetchComplexTrades,
   fetchDistrictMonthlyStats,
   fetchDistrictTrades,
@@ -43,6 +44,14 @@ export function useComplex(aptSeq: string) {
   return useQuery({
     queryKey: ['complex', aptSeq],
     queryFn: () => fetchComplex(aptSeq),
+    staleTime: STALE_TIME_MS,
+  })
+}
+
+export function useComplexSummaries() {
+  return useQuery({
+    queryKey: ['complexSummaries'],
+    queryFn: fetchComplexSummaries,
     staleTime: STALE_TIME_MS,
   })
 }
