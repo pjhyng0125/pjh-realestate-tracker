@@ -1,6 +1,7 @@
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ComplexTradeChart } from '../components/features/complexes/ComplexTradeChart'
 import { ComplexTradeList } from '../components/features/complexes/ComplexTradeList'
+import { ComplexLocationMap } from '../components/features/map/ComplexLocationMap'
 import { EmptyMessage, ErrorMessage, LoadingBlock } from '../components/ui/QueryState'
 import { Segment } from '../components/ui/Segment'
 import { SectionHeader } from '../components/ui/SectionHeader'
@@ -76,6 +77,12 @@ function ComplexContent({ complex }: ComplexContentProps) {
           네이버 부동산에서 호가 보기 ↗
         </a>
       </section>
+
+      {complex.lat !== null && complex.lng !== null && (
+        <section className="mb-16">
+          <ComplexLocationMap aptSeq={complex.aptSeq} name={complex.name} lat={complex.lat} lng={complex.lng} />
+        </section>
+      )}
 
       {tradesQuery.isPending && <LoadingBlock height="large" />}
       {tradesQuery.isError && <ErrorMessage error={tradesQuery.error} onRetry={() => tradesQuery.refetch()} />}

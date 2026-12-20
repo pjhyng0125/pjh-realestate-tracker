@@ -102,7 +102,9 @@ create index if not exists collect_runs_started_at_idx on public.collect_runs (s
 
 -- -------------------------------------------------------------
 -- complex_summaries: 지도 마커/목록용 단지별 최근 거래 요약 (해제 거래 제외)
+-- previous_*: 최근 거래와 같은 면적(정수 ㎡)의 직전 거래 → 가격 변동 표시용
 -- security_invoker = true → 조회자 권한으로 실행되어 원본 테이블 RLS가 그대로 적용됨.
+-- create or replace view는 기존 컬럼 순서를 바꿀 수 없으므로 새 컬럼은 끝에 추가할 것.
 -- -------------------------------------------------------------
 create or replace view public.complex_summaries
 with (security_invoker = true)
@@ -117,16 +119,28 @@ select
   c.lng,
   latest.deal_date      as last_deal_date,
   latest.deal_amount    as last_deal_amount,
-  latest.exclusive_area as last_exclusive_area
+  latest.exclusive_area as last_exclusive_area,
+  previous.deal_amount  as previous_deal_amount,
+  previous.deal_date    as previous_deal_date
 from public.complexes c
 left join lateral (
-  select t.deal_date, t.deal_amount, t.exclusive_area
+  select t.id, t.deal_date, t.deal_amount, t.exclusive_area
   from public.trades t
   where t.apt_seq = c.apt_seq
     and not t.canceled
   order by t.deal_date desc, t.id desc
   limit 1
-) latest on true;
+) latest on true
+left join lateral (
+  select t.deal_date, t.deal_amount
+  from public.trades t
+  where t.apt_seq = c.apt_seq
+    and not t.canceled
+    and round(t.exclusive_area) = round(latest.exclusive_area)
+    and (t.deal_date, t.id) < (latest.deal_date, latest.id)
+  order by t.deal_date desc, t.id desc
+  limit 1
+) previous on true;
 
 -- -------------------------------------------------------------
 -- RLS: 읽기 전용 공개

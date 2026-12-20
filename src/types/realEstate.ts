@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import type {
   complexSchema,
+  complexSummarySchema,
   complexTradeSchema,
   districtMonthlyStatSchema,
   districtTradeSchema,
@@ -10,6 +11,8 @@ export type DistrictMonthlyStat = z.infer<typeof districtMonthlyStatSchema>
 export type DistrictTrade = z.infer<typeof districtTradeSchema>
 export type Complex = z.infer<typeof complexSchema>
 export type ComplexTrade = z.infer<typeof complexTradeSchema>
+/** 지도용 단지 요약 (좌표 있는 단지만) */
+export type ComplexSummary = z.infer<typeof complexSummarySchema>
 
 /** 홈·통계 화면의 구별 한 달 요약 */
 export type DistrictSnapshot = {

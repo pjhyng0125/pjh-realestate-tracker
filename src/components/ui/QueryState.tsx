@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 type LoadingBlockProps = {
-  height?: 'small' | 'medium' | 'large'
+  height?: 'small' | 'medium' | 'large' | 'fill'
   label?: string
 }
 
@@ -9,6 +9,7 @@ const HEIGHT_CLASS: Record<NonNullable<LoadingBlockProps['height']>, string> = {
   small: 'h-24',
   medium: 'h-48',
   large: 'h-72',
+  fill: 'h-full', // 부모 높이를 채움 (지도 영역)
 }
 
 export function LoadingBlock({ height = 'medium', label = '불러오는 중' }: LoadingBlockProps) {
