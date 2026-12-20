@@ -1,3 +1,4 @@
+import type { StationGroup } from '../../../lib/api/kakaoPlaces'
 import { formatPrice, formatPriceShort } from '../../../lib/utils/format'
 import { changeRate } from '../../../lib/utils/stats'
 import type { ComplexSummary, DistrictSnapshot } from '../../../types/realEstate'
@@ -52,6 +53,26 @@ export function DistrictMapLabel({ snapshot, onSelect }: DistrictMapLabelProps) 
       <span className="tabular text-xs leading-none whitespace-nowrap text-disabled">
         {snapshot.pyeongPrice === null ? '거래 없음' : `평당 ${formatPriceShort(snapshot.pyeongPrice)}`}
       </span>
+    </button>
+  )
+}
+
+type StationMarkerLabelProps = {
+  group: StationGroup
+  onSelect: (group: StationGroup) => void
+}
+
+/** 지도 영역 안 지하철역 라벨. 단지(각진 흰 상자)와 구분되도록 둥근 라벨 */
+export function StationMarkerLabel({ group, onSelect }: StationMarkerLabelProps) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(group)}
+      aria-label={`${group.name} ${group.lines.join(', ')} 주변 단지 보기`}
+      className="flex items-center gap-1 rounded-label bg-slate px-2 py-1 text-xs leading-none whitespace-nowrap text-polar shadow-md hover:bg-midnight"
+    >
+      <span className="font-bold">{group.name}</span>
+      {group.lines.length > 0 && <span className="text-disabled">{group.lines.join('·')}</span>}
     </button>
   )
 }

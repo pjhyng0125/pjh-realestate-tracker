@@ -6,7 +6,8 @@ import type { Station } from '../../../lib/api/kakaoPlaces'
 import { boundsContain, centroid, type LatLng, type LatLngBounds } from '../../../lib/utils/geo'
 import { readToken } from '../../../lib/utils/token'
 import type { ComplexSummary, DistrictSnapshot } from '../../../types/realEstate'
-import { ComplexPriceLabel, DistrictMapLabel, StationMapLabel } from './MapLabels'
+import { useStationsInBounds } from '../../../hooks/useStationsInBounds'
+import { ComplexPriceLabel, DistrictMapLabel, StationMapLabel, StationMarkerLabel } from './MapLabels'
 import { ComplexSummaryPanel, StationPanel } from './MapPanels'
 import { MapSearchBox, type MapSearchSelection } from './MapSearchBox'
 
@@ -75,6 +76,8 @@ export function ComplexMapScreen({ summaries, districtSnapshots }: ComplexMapScr
 
   const level = viewport?.level ?? initialView.level
   const showDistricts = level >= DISTRICT_LABEL_MIN_LEVEL
+  // 확대 상태에서만 화면 안 지하철역을 불러와 표시
+  const stationsQuery = useStationsInBounds(viewport?.bounds ?? null, !showDistricts)
   const focusedAptSeq = focus?.kind === 'complex' ? focus.aptSeq : null
   const focusedComplex = focusedAptSeq ? summaries.find((summary) => summary.aptSeq === focusedAptSeq) : undefined
 
@@ -101,10 +104,14 @@ export function ComplexMapScreen({ summaries, districtSnapshots }: ComplexMapScr
     moveTo(summary, Math.min(level, COMPLEX_FOCUS_LEVEL))
   }
 
+  function focusStation(station: Station) {
+    setFocus({ kind: 'station', station })
+    moveTo(station, STATION_FOCUS_LEVEL)
+  }
+
   function handleSearchSelect(selection: MapSearchSelection) {
     if (selection.kind === 'station') {
-      setFocus({ kind: 'station', station: selection.station })
-      moveTo(selection.station, STATION_FOCUS_LEVEL)
+      focusStation(selection.station)
     } else if (selection.kind === 'area') {
       setFocus(null)
       moveTo(selection.area.center, selection.level)
@@ -146,6 +153,26 @@ export function ComplexMapScreen({ summaries, districtSnapshots }: ComplexMapScr
             <ComplexPriceLabel summary={summary} selected={summary.aptSeq === focusedAptSeq} onSelect={() => focusComplex(summary)} />
           </CustomOverlayMap>
         ))}
+
+        {/* 선택한 역은 아래 강조 라벨로 대신 표시 */}
+        {!showDistricts &&
+          (stationsQuery.data ?? [])
+            .filter((group) => !(focus?.kind === 'station' && focus.station.name.startsWith(group.name)))
+            .map((group) => (
+              <CustomOverlayMap key={group.key} position={group} yAnchor={0.5} clickable zIndex={2}>
+                <StationMarkerLabel
+                  group={group}
+                  onSelect={(selected) =>
+                    focusStation({
+                      id: `group-${selected.key}`,
+                      name: [selected.name, selected.lines.join('·')].filter(Boolean).join(' '),
+                      lat: selected.lat,
+                      lng: selected.lng,
+                    })
+                  }
+                />
+              </CustomOverlayMap>
+            ))}
 
         {focus?.kind === 'station' && (
           <>
